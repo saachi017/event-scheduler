@@ -1,0 +1,6 @@
+[
+  { "roomId": "R1", "name": "Auditorium", "capacity": 300 },
+  { "roomId": "R2", "name": "Tech Lab ", "capacity": 30 },
+  { "roomId": "R3", "name": "Conference Room ", "capacity": 15 },
+  { "roomId": "R4", "name": "Class Room", "capacity": 80 }
+]

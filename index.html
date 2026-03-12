@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Event Scheduler</title>
+    <style>
+        :root {
+            --blur: 10px;
+            --border-radius: 15px;
+            --bg-color: rgba(255, 255, 255, 0.1);
+            --border-color: rgba(255, 255, 255, 0.2);
+            --text-color: #f0f0f0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #4b6cb7 0%, #182848 100%);
+            color: var(--text-color);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        main {
+            max-width: 1100px;
+            margin: 40px auto;
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            border-radius: var(--border-radius);
+            backdrop-filter: blur(var(--blur));
+            -webkit-backdrop-filter: blur(var(--blur));
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            padding: 30px;
+        }
+        h1, h2 { font-weight: 600; }
+        .button-nav {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        button {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid var(--border-color);
+            color: var(--text-color);
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        button:hover { background: rgba(255, 255, 255, 0.3); }
+        button.primary { background: rgba(80, 150, 255, 0.5); }
+        article { padding: 15px; background: rgba(0,0,0,0.2); border-radius: 10px; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
+        th { background: rgba(0,0,0,0.1); }
+        .modal {
+            display: none; 
+            position: fixed; z-index: 1; left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: linear-gradient(135deg, #182848 0%, #4b6cb7 100%);
+            border: 1px solid var(--border-color);
+            padding: 30px; border-radius: var(--border-radius);
+            width: 90%; max-width: 500px;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+        .modal-content h3 { margin-top: 0; }
+        .modal-content input, .modal-content select { 
+            width: 100%; padding: 10px; margin-bottom: 15px; 
+            border-radius: 5px; border: 1px solid #ccc; 
+            background: #fff; color: #333; 
+        }
+        .modal-buttons { display: flex; gap: 10px; }
+        #userCheckboxList {
+            height: 120px; 
+            overflow-y: auto; 
+            border: 1px solid #ccc; 
+            background: #fff; 
+            color: #333;
+            border-radius: 5px; 
+            padding: 10px;
+            margin-bottom: 15px;
+        }
+        #userCheckboxList label {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <main>
+        <h1>Advanced Event Scheduler</h1>
+        <nav class="button-nav">
+            <button id="btnGreedy">Max Events (Greedy)</button>
+            <button id="btnWeighted">Max Value (DP)</button>
+            <button id="btnRoomSchedules">View Room Schedules</button>
+            <button id="btnFreeTimes">View Free Room Times</button>
+            <button id="btnConflicts">Find Conflicts</button>
+            <button id="btnDeps">Check Dependencies</button>
+            <button id="btnOverlaps">Find All Overlaps</button>
+            <button id="btnUserView">View User Schedules</button>
+            <button id="btnAddEvent" class="primary">Add New Event +</button>
+        </nav>
+        
+        <article>
+            <h2>Results:</h2>
+            <div id="output">Click a button to run an algorithm...</div>
+        </article>
+    </main>
+
+    <div id="addEventModal" class="modal">
+        <div class="modal-content">
+            <h3>Add a New Event</h3>
+            <form id="addEventForm">
+                <label for="eventId">Event ID (e.g., E201)</label>
+                <input type="text" id="eventId" required>
+                
+                <label for="eventName">Event Name</label>
+                <input type="text" id="eventName" required>
+                
+                <label for="eventRoom">Room</label>
+                <select id="eventRoom" required>
+                    <option value="">-- Select a room --</option>
+                </select>
+                
+                <label for="startTime">Start Time (YYYY-MM-DDTHH:MM:SS)</label>
+                <input type="text" id="startTime" value="2025-11-21T10:00:00" required>
+                
+                <label for="endTime">End Time (YYYY-MM-DDTHH:MM:SS)</label>
+                <input type="text" id="endTime" value="2025-11-21T11:00:00" required>
+                
+                <label for="eventValue">Value (e.g., 50)</label>
+                <input type="number" id="eventValue" value="50" required>
+
+                <label for="reqCapacity">Required Capacity (e.g., 25)</label>
+                <input type="number" id="reqCapacity" value="25" required>
+
+                <label>Assign Users</label>
+                <div id="userCheckboxList">
+                    </div>
+                
+                <div class.modal-buttons">
+                    <button type="submit" class="primary">Book Room</button>
+                    <button type="button" id="closeModal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
